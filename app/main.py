@@ -53,3 +53,32 @@ async def withdraw_api(
         return await banking.withdraw(db, account_id, amount)
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
+
+
+@app.get("/account/balance")
+async def balance_api(
+    account_id: int,
+    db: AsyncSession = Depends(get_db),
+):
+    try:
+        balance = await banking.get_balance(db, account_id)
+        return {"account_id": account_id, "balance": balance}
+    except ValueError as e:
+        raise HTTPException(status_code=404, detail=str(e))
+
+
+@app.get("/account/transactions")
+async def transactions_api(
+    account_id: int,
+    limit: int = 10,
+    db: AsyncSession = Depends(get_db),
+):
+    try:
+        txns = await banking.get_transactions(db, account_id, limit)
+        return {
+            "account_id": account_id,
+            "count": len(txns),
+            "transactions": txns,
+        }
+    except ValueError as e:
+        raise HTTPException(status_code=404, detail=str(e))

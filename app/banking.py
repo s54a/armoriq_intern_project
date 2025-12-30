@@ -1,5 +1,6 @@
 from sqlalchemy.ext.asyncio import AsyncSession
 from app.models import Account, Transaction
+from sqlalchemy import select, desc
 
 
 async def create_account(db: AsyncSession, name: str, email: str) -> Account:
@@ -41,3 +42,30 @@ async def withdraw(db: AsyncSession, account_id: int, amount: int) -> Account:
     await db.commit()
     await db.refresh(acc)
     return acc
+
+
+async def get_balance(db: AsyncSession, account_id: int) -> int:
+    acc = await db.get(Account, account_id)
+    if not acc:
+        raise ValueError("Account not found")
+    return acc.balance
+
+
+async def get_transactions(
+    db: AsyncSession,
+    account_id: int,
+    limit: int = 10,
+):
+    acc = await db.get(Account, account_id)
+    if not acc:
+        raise ValueError("Account not found")
+
+    stmt = (
+        select(Transaction)
+        .where(Transaction.account_id == account_id)
+        .order_by(desc(Transaction.created_at))
+        .limit(limit)
+    )
+
+    result = await db.execute(stmt)
+    return result.scalars().all()
