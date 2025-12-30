@@ -1,0 +1,13 @@
+[project]
+name = "armouriq-project"
+version = "0.1.0"
+dependencies = [
+    "fastmcp",
+    "sqlalchemy",
+    "asyncpg",
+    "python-dotenv",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
