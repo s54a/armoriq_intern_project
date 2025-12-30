@@ -1,7 +1,8 @@
 from fastapi import FastAPI, Depends, HTTPException
 from contextlib import asynccontextmanager
 from sqlalchemy.ext.asyncio import AsyncSession
-from typing import AsyncGenerator
+from typing import Dict, Any, AsyncGenerator
+
 
 from app.db import engine, Base, AsyncSessionLocal
 from app import banking
@@ -59,7 +60,7 @@ async def withdraw_api(
 async def balance_api(
     account_id: int,
     db: AsyncSession = Depends(get_db),
-):
+) -> Dict[str, int]:
     try:
         balance = await banking.get_balance(db, account_id)
         return {"account_id": account_id, "balance": balance}
@@ -72,7 +73,7 @@ async def transactions_api(
     account_id: int,
     limit: int = 10,
     db: AsyncSession = Depends(get_db),
-):
+) -> Dict[str, Any]:
     try:
         txns = await banking.get_transactions(db, account_id, limit)
         return {
