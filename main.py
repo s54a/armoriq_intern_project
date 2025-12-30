@@ -1,5 +1,3 @@
-from __future__ import annotations
-
 import asyncio
 from datetime import datetime
 from typing import Any, Dict, Callable, Awaitable
@@ -215,5 +213,4 @@ async def init_db():
 
 if __name__ == "__main__":
     asyncio.run(init_db())
-    # mcp.run(transport="stdio")
-    mcp.run(transport="streamable-http")
+    mcp.run(transport="stdio")
