@@ -167,7 +167,7 @@ async def with_db(fn: DbFn):
 
 @mcp.tool()
 async def create_account_tool(name: str, email: str):
-    async def op(db):
+    async def op(db: AsyncSession) -> Dict[str, Any]:
         acc = await create_account(db, name, email)
         return account_to_dict(acc)
 
@@ -175,8 +175,8 @@ async def create_account_tool(name: str, email: str):
 
 
 @mcp.tool()
-async def deposit_tool(account_id: int, amount: int):
-    async def op(db):
+async def deposit_tool(account_id: int, amount: int) -> Dict[str, Any]:
+    async def op(db: AsyncSession) -> Dict[str, Any]:
         acc = await deposit(db, account_id, amount)
         return account_to_dict(acc)
 
@@ -184,8 +184,8 @@ async def deposit_tool(account_id: int, amount: int):
 
 
 @mcp.tool()
-async def withdraw_tool(account_id: int, amount: int):
-    async def op(db):
+async def withdraw_tool(account_id: int, amount: int) -> Dict[str, Any]:
+    async def op(db: AsyncSession) -> Dict[str, Any]:
         acc = await withdraw(db, account_id, amount)
         return account_to_dict(acc)
 
@@ -194,15 +194,17 @@ async def withdraw_tool(account_id: int, amount: int):
 
 @mcp.tool()
 async def get_balance_tool(account_id: int) -> int:
-    async def op(db):
+    async def op(db: AsyncSession) -> int:
         return await get_balance(db, account_id)
 
     return await with_db(op)
 
 
 @mcp.tool()
-async def get_transactions_tool(account_id: int, limit: int = 10):
-    async def op(db):
+async def get_transactions_tool(
+    account_id: int, limit: int = 10
+) -> list[Dict[str, Any]]:
+    async def op(db: AsyncSession) -> list[Dict[str, Any]]:
         txs = await get_transactions(db, account_id, limit)
         return [transaction_to_dict(tx) for tx in txs]
 
