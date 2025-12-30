@@ -6,6 +6,7 @@ from typing import Dict, Any, AsyncGenerator
 
 from app.db import engine, Base, AsyncSessionLocal
 from app import banking
+from app.mcp_server import mcp
 
 
 @asynccontextmanager
@@ -96,3 +97,6 @@ async def transactions_api(
         }
     except ValueError as e:
         raise HTTPException(status_code=404, detail=str(e))
+
+
+app.mount("/mcp", mcp.app)
