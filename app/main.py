@@ -18,6 +18,19 @@ async def lifespan(app: FastAPI):
 app = FastAPI(lifespan=lifespan)
 
 
+@app.get("/")
+async def root():
+    return {
+        "status": "ok",
+        "service": "armoriq-intern-project",
+    }
+
+
+@app.get("/health")
+async def health():
+    return {"status": "healthy"}
+
+
 async def get_db() -> AsyncGenerator[AsyncSession, None]:
     async with AsyncSessionLocal() as session:
         yield session
