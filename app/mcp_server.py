@@ -1,17 +1,16 @@
-from typing import Callable, Awaitable, Any, List, Sequence
-
+from typing import Callable, Awaitable, Any
+from typing import Dict, Any
 from sqlalchemy.ext.asyncio import AsyncSession
 from mcp.server.fastmcp import FastMCP
 
 from app.db import AsyncSessionLocal
 from app import banking
-from app.models import Account, Transaction
+from app.serializers import account_to_dict, transaction_to_dict
 
 
-mcp = FastMCP("Armoriq Banking MCP", json_response=True)
+# Create an MCP server
+mcp = FastMCP("Armoriq MCP", json_response=True)
 
-
-# ---------- helpers ----------
 
 DbFn = Callable[[AsyncSession], Awaitable[Any]]
 
@@ -21,63 +20,49 @@ async def with_db(fn: DbFn) -> Any:
         return await fn(db)
 
 
-# ---------- MCP tools ----------
-
-
 @mcp.tool()
-async def create_account(name: str, email: str) -> Account:
-    """Create a new bank account"""
-
-    async def op(db: AsyncSession) -> Account:
-        return await banking.create_account(db, name, email)
+async def create_account(name: str, email: str) -> Dict[str, Any]:
+    async def op(db: AsyncSession):
+        acc = await banking.create_account(db, name, email)
+        return account_to_dict(acc)
 
     return await with_db(op)
 
 
 @mcp.tool()
-async def deposit(account_id: int, amount: int) -> Account:
-    """Deposit funds"""
-
-    async def op(db: AsyncSession) -> Account:
-        return await banking.deposit(db, account_id, amount)
+async def deposit(account_id: int, amount: int) -> Dict[str, Any]:
+    async def op(db: AsyncSession):
+        acc = await banking.deposit(db, account_id, amount)
+        return account_to_dict(acc)
 
     return await with_db(op)
 
 
 @mcp.tool()
-async def withdraw(account_id: int, amount: int) -> Account:
-    """Withdraw funds"""
-
-    async def op(db: AsyncSession) -> Account:
-        return await banking.withdraw(db, account_id, amount)
+async def withdraw(account_id: int, amount: int) -> Dict[str, Any]:
+    async def op(db: AsyncSession):
+        acc = await banking.withdraw(db, account_id, amount)
+        return account_to_dict(acc)
 
     return await with_db(op)
 
 
 @mcp.tool()
 async def get_balance(account_id: int) -> int:
-    """Get account balance"""
-
-    async def op(db: AsyncSession) -> int:
+    async def op(db: AsyncSession):
         return await banking.get_balance(db, account_id)
 
     return await with_db(op)
 
 
 @mcp.tool()
-async def get_transactions(
-    account_id: int,
-    limit: int = 10,
-) -> List[Transaction]:
-    """Get recent transactions"""
-
-    async def op(db: AsyncSession) -> Sequence[Transaction]:
-        return await banking.get_transactions(db, account_id, limit)
+async def get_transactions(account_id: int, limit: int = 10) -> list[Dict[str, Any]]:
+    async def op(db: AsyncSession):
+        txs = await banking.get_transactions(db, account_id, limit)
+        return [transaction_to_dict(tx) for tx in txs]
 
     return await with_db(op)
 
-
-# ---------- entrypoint ----------
 
 if __name__ == "__main__":
     mcp.run(transport="streamable-http")
