@@ -215,4 +215,5 @@ async def init_db():
 
 if __name__ == "__main__":
     asyncio.run(init_db())
-    mcp.run(transport="stdio")
+    # mcp.run(transport="stdio")
+    mcp.run(transport="streamable-http")
