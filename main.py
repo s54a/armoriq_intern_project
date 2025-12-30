@@ -1,11 +1,9 @@
 from __future__ import annotations
 
-import os
 import asyncio
 from datetime import datetime
 from typing import Any, Dict, Callable, Awaitable
 
-from dotenv import load_dotenv
 from sqlalchemy import (
     Integer,
     String,
@@ -25,13 +23,9 @@ from sqlalchemy.ext.asyncio import (
 from mcp.server.fastmcp import FastMCP
 
 # --------------------------------------------------
-# ENV + DB SETUP
+# DATABASE (HARDCODED STRING — NO ENVS)
 # --------------------------------------------------
-load_dotenv()
-
-DATABASE_URL = os.getenv("DATABASE_URL")
-if not DATABASE_URL:
-    raise RuntimeError("DATABASE_URL not set")
+DATABASE_URL = "postgresql+asyncpg://armoriq_user:armoriq123@localhost:5432/armoriq_mcp"
 
 engine = create_async_engine(DATABASE_URL, echo=True)
 AsyncSessionLocal = async_sessionmaker(engine, expire_on_commit=False)
@@ -160,13 +154,13 @@ mcp = FastMCP("Armoriq MCP", json_response=True)
 DbFn = Callable[[AsyncSession], Awaitable[Any]]
 
 
-async def with_db(fn: DbFn):
+async def with_db(fn: DbFn) -> Any:
     async with AsyncSessionLocal() as db:
         return await fn(db)
 
 
 @mcp.tool()
-async def create_account_tool(name: str, email: str):
+async def create_account_tool(name: str, email: str) -> Dict[str, Any]:
     async def op(db: AsyncSession) -> Dict[str, Any]:
         acc = await create_account(db, name, email)
         return account_to_dict(acc)
